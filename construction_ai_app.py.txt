@@ -1,0 +1,120 @@
+import streamlit as st
+import pandas as pd
+
+st.set_page_config(page_title="AI Construction Planning System", layout="wide")
+
+st.title("🏗️ AI-Based Construction Planning System")
+st.write("Generate cost estimates, schedules, and resource plans using project parameters.")
+
+# Sidebar Inputs
+st.sidebar.header("Project Parameters")
+
+project_name = st.sidebar.text_input("Project Name")
+area = st.sidebar.number_input("Total Construction Area (sq ft)", min_value=100)
+floors = st.sidebar.number_input("Number of Floors", min_value=1)
+material_quality = st.sidebar.selectbox("Material Quality", ["Basic", "Standard", "Premium"])
+workers = st.sidebar.number_input("Available Workers", min_value=1)
+deadline_months = st.sidebar.number_input("Deadline (Months)", min_value=1)
+
+# Cost multipliers
+material_cost_factor = {
+    "Basic": 1200,
+    "Standard": 1600,
+    "Premium": 2200
+}
+
+# Cost Estimation
+def estimate_cost(area, floors, quality):
+    base_cost = area * floors * material_cost_factor[quality]
+    labor_cost = base_cost * 0.25
+    misc_cost = base_cost * 0.10
+    total_cost = base_cost + labor_cost + misc_cost
+    return base_cost, labor_cost, misc_cost, total_cost
+
+
+# Resource Planning
+def resource_planning(area, floors):
+    engineers = max(1, floors // 2)
+    supervisors = max(1, floors)
+    laborers = int(area / 500)
+    return engineers, supervisors, laborers
+
+
+# Schedule Generation
+def schedule_generation(deadline):
+    phases = {
+        "Planning & Approval": deadline * 0.1,
+        "Foundation": deadline * 0.2,
+        "Structure Construction": deadline * 0.4,
+        "Electrical & Plumbing": deadline * 0.15,
+        "Finishing": deadline * 0.15
+    }
+    return phases
+
+
+# Blueprint Insights (simple estimation)
+def blueprint_insights(area, floors):
+    columns = int(area / 150)
+    beams = int(area / 100)
+    rooms = int(area / 250)
+    return columns, beams, rooms
+
+
+# Project Optimization
+def optimization(workers, deadline):
+    suggestions = []
+    if workers < 10:
+        suggestions.append("Increase workforce to reduce delays.")
+    if deadline < 6:
+        suggestions.append("Tight deadline may increase labor costs.")
+    suggestions.append("Use modular construction techniques to improve efficiency.")
+    suggestions.append("Consider bulk material purchasing to reduce cost.")
+    return suggestions
+
+
+if st.button("Generate Plan"):
+
+    st.subheader("📊 Cost Estimation")
+    base, labor, misc, total = estimate_cost(area, floors, material_quality)
+
+    cost_data = pd.DataFrame({
+        "Category": ["Base Construction", "Labor Cost", "Miscellaneous", "Total Cost"],
+        "Amount": [base, labor, misc, total]
+    })
+
+    st.table(cost_data)
+
+    st.subheader("👷 Resource Planning")
+    eng, sup, lab = resource_planning(area, floors)
+
+    resource_data = pd.DataFrame({
+        "Resource": ["Engineers", "Supervisors", "Laborers"],
+        "Required": [eng, sup, lab]
+    })
+
+    st.table(resource_data)
+
+    st.subheader("📅 Project Schedule")
+    phases = schedule_generation(deadline_months)
+
+    schedule_df = pd.DataFrame(list(phases.items()), columns=["Phase", "Duration (Months)"])
+    st.table(schedule_df)
+
+    st.subheader("📐 Blueprint Insights")
+    cols, beams, rooms = blueprint_insights(area, floors)
+
+    blueprint_data = pd.DataFrame({
+        "Component": ["Columns", "Beams", "Estimated Rooms"],
+        "Count": [cols, beams, rooms]
+    })
+
+    st.table(blueprint_data)
+
+    st.subheader("⚙️ Project Optimization Suggestions")
+    suggestions = optimization(workers, deadline_months)
+
+    for s in suggestions:
+        st.write("✔️", s)
+
+st.markdown("---")
+st.write("AI Construction Planning Assistant")
